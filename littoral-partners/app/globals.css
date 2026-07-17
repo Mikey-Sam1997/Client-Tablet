@@ -1,0 +1,233 @@
+/* Global styles.
+   CSS variables mirror the Tailwind tokens so raw CSS (gradients,
+   pseudo-elements) references the exact same values. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #080B11;
+  --slate: #131A24;
+  --slate-deep: #0E141C;
+  --gold: #C6A15B;
+  --steel: #6E93B8;
+  --bone: #E7E3DA;
+  --mute: #8593A3;
+  /* RGB triplets for Tailwind's rgb(... / <alpha-value>) pattern so
+     utilities like bg-gold/15 and border-steel/25 alpha-modulate. */
+  --ink-rgb: 8 11 17;
+  --slate-rgb: 19 26 36;
+  --gold-rgb: 198 161 91;
+  --steel-rgb: 110 147 184;
+  --bone-rgb: 231 227 218;
+  --mute-rgb: 133 147 163;
+}
+
+html {
+  max-width: 100vw;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: Georgia, 'Times New Roman', serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* Hero radial glow — the single ambient flourish. Two stacked tints,
+   gold pooled top-center over a cooler steel wash, so the two brand
+   accents both read in the backdrop. */
+.hero-glow {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgb(var(--gold-rgb) / 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 8%, rgb(var(--steel-rgb) / 0.07) 0%, transparent 60%),
+    var(--ink);
+}
+
+/* Faint tactical grid behind the hero. Pure CSS, no asset. */
+.grid-veil {
+  background-image:
+    linear-gradient(rgb(var(--bone-rgb) / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--bone-rgb) / 0.035) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 25%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 25%, #000 0%, transparent 72%);
+}
+
+/* Thin gold-tinted divider between major sections. */
+.section-rule {
+  border-top: 1px solid rgb(var(--gold-rgb) / 0.1);
+}
+
+/* Hero photograph.
+   The HALO jump image sits full-bleed behind the hero content. If the
+   file isn't present yet the layer is simply empty and the .hero-glow
+   base + scrim below still render an intentional dark backdrop, so the
+   page never looks broken while the asset is being added. */
+.hero-photo-layer {
+  background-image: url('/hero-halo.webp');
+  background-size: cover;
+  background-position: 50% 28%;
+  background-repeat: no-repeat;
+  background-color: var(--ink);
+}
+
+/* Scrim over the photo. Darkens the bright sky enough for the gold + bone
+   wordmark to read, and fades to solid ink at the bottom so the section
+   below seams in cleanly. Kept lighter across the middle third where the
+   jumpers sit so the subject stays visible. */
+.hero-photo-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(var(--ink-rgb) / 0.55) 0%,
+      rgb(var(--ink-rgb) / 0.34) 34%,
+      rgb(var(--ink-rgb) / 0.62) 72%,
+      rgb(var(--ink-rgb) / 0.92) 90%,
+      var(--ink) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 58%,
+      transparent 26%,
+      rgb(var(--ink-rgb) / 0.42) 100%
+    );
+}
+
+/* Subtle zoom-in on the hero photo at rest so the still image has a
+   trace of life on load. Disabled under reduced-motion below. */
+.hero-photo-layer {
+  animation: hero-drift 24s ease-out both;
+}
+@keyframes hero-drift {
+  0% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Mobile: the HALO photo is a wide 16:9 landscape shot. `cover` on a
+   tall portrait screen scales it up so hard the skydivers become an
+   unrecognizable blob. Switch to `contain` so the whole jump reads,
+   sitting as a full-width band behind the hero copy. Kill the drift
+   zoom so the framing stays put. */
+@media (max-width: 640px) {
+  .hero-photo-layer {
+    background-size: contain;
+    /* Band pinned a fixed distance below the top edge: clears the fixed
+       header (so the wordmark and menu button never sit on the photo)
+       and stays put regardless of hero height, so the top-aligned hero
+       copy lands squarely on it. */
+    background-position: 50% 48px;
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Honeypot anti-bot field. Real users never see it; a bot that fills
+   every input trips the server-side `website` check. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Entrance motion ------------------------------------------------- */
+.motion-word {
+  position: relative;
+  animation: word-pop 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  opacity: 0;
+  transform-origin: 50% 70%;
+}
+
+.motion-rise {
+  animation: rise-in 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  opacity: 0;
+}
+
+.scroll-pop {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  filter: blur(7px);
+  transition:
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 460ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--pop-delay, 80ms);
+  will-change: opacity, transform, filter;
+}
+
+.scroll-pop.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+.motion-delay-1 { animation-delay: 100ms; }
+.motion-delay-2 { animation-delay: 190ms; }
+.motion-delay-3 { animation-delay: 280ms; }
+.motion-delay-4 { animation-delay: 370ms; }
+.motion-delay-5 { animation-delay: 460ms; }
+.motion-delay-6 { animation-delay: 550ms; }
+
+@keyframes word-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) rotateX(32deg) scale(0.88);
+    filter: blur(10px);
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) rotateX(0deg) scale(1.04);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes rise-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  .motion-word,
+  .motion-rise,
+  .scroll-pop,
+  .hero-photo-layer {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
