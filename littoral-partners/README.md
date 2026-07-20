@@ -151,3 +151,7 @@ one-file change.
 - No admin dashboard — use the Supabase Table Editor.
 - No confirmation email — plug in Resend later.
 - No payment flow — the attendance fee + placement fee are handled off-platform.
+
+---
+
+_Deployed automatically from GitHub via Vercel (littoral-partners folder, branch claude/littoral-partners-website-92c5mi)._
